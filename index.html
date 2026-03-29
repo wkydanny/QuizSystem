@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Competition System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --danger: #EF4444;
+            --danger-hover: #DC2626;
+            --bg-body: #F3F4F6;
+            --bg-card: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            transition: all 0.3s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1, h2, h3 {
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        h1 { font-size: 1.8rem; }
+        h2 { font-size: 1.5rem; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .screen {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"], select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 500;
+            color: white;
+            background-color: var(--primary);
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-outline:hover {
+            background-color: #F9FAFB;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        /* Layout Utilities */
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        @media(min-width: 480px) {
+            .button-grid.two-cols {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem;
+            background: #111827;
+            color: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        /* Quiz Specifics */
+        .quiz-question {
+            background: #F9FAFB;
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: #EEF2FF;
+        }
+
+        .quiz-option input[type="radio"] {
+            margin-right: 1rem;
+            width: auto;
+            transform: scale(1.2);
+        }
+        
+        /* Lists */
+        .data-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.5rem;
+            background: #F9FAFB;
+        }
+        
+        .data-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .wrong-summary {
+            background: #FEF2F2;
+            color: #991B1B;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-top: 1rem;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">Message here</div>
+
+    <div class="container">
+        
+        <!-- MAIN MENU -->
+        <div id="screen-main" class="screen">
+            <h1>Quiz Competition System</h1>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Web Application Interface</p>
+            
+            <div class="button-grid">
+                <button class="btn" onclick="navigateTo('screen-student-login')">Student Login</button>
+                <button class="btn btn-outline" onclick="navigateTo('screen-teacher-login')">Teacher Dashboard</button>
+            </div>
+        </div>
+
+        <!-- TEACHER LOGIN -->
+        <div id="screen-teacher-login" class="screen hidden">
+            <h2>Teacher Authentication</h2>
+            <div class="form-group">
+                <label>Access Code</label>
+                <input type="password" id="teacher-pass" placeholder="Enter teacher password">
+            </div>
+            <button class="btn" onclick="teacherLogin()">Login</button>
+            <button class="btn btn-outline" style="margin-top: 0.5rem;" onclick="navigateTo('screen-main')">Back</button>
+        </div>
+
+        <!-- TEACHER DASHBOARD -->
+        <div id="screen-teacher-dash" class="screen hidden">
+            <h2>Teacher Dashboard</h2>
+            <div class="button-grid two-cols">
+                <button class="btn btn-outline" onclick="navigateTo('screen-add-q')">Add Question</button>
+                <button class="btn btn-outline" onclick="loadQuestions()">View & Delete Questions</button>
+                <button class="btn btn-outline" onclick="loadStudents()">View & Delete Students</button>
+                <button class="btn btn-outline" onclick="setLimitPrompt()">Set Quiz Limit</button>
+            </div>
+            <button class="btn btn-danger" style="margin-top: 2rem;" onclick="logout()">Logout / Return</button>
+        </div>
+
+        <!-- ADD QUESTION -->
+        <div id="screen-add-q" class="screen hidden">
+            <h2>Add New Question</h2>
+            <form id="addQForm" onsubmit="addQuestion(event)">
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" id="q-text" required>
+                </div>
+                <div class="form-group"><label>Option A</label><input type="text" id="q-a" required></div>
+                <div class="form-group"><label>Option B</label><input type="text" id="q-b" required></div>
+                <div class="form-group"><label>Option C</label><input type="text" id="q-c" required></div>
+                <div class="form-group"><label>Option D</label><input type="text" id="q-d" required></div>
+                <div class="form-group">
+                    <label>Correct Answer</label>
+                    <select id="q-ans">
+                        <option value="A">A</option><option value="B">B</option>
+                        <option value="C">C</option><option value="D">D</option>
+                    </select>
+                </div>
+                <div class="button-grid two-cols">
+                    <button type="submit" class="btn">Save Question</button>
+                    <button type="button" class="btn btn-outline" onclick="navigateTo('screen-teacher-dash')">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- VIEW/DELETE DATA LISTS -->
+        <div id="screen-data-list" class="screen hidden">
+            <h2 id="list-title">Database Records</h2>
+            <div id="list-container" class="data-list"></div>
+            <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                <input type="number" id="delete-id-input" placeholder="ID to delete" style="width: 150px;">
+                <button class="btn btn-danger" style="width: auto;" id="btn-delete-record">Delete</button>
+            </div>
+            <button class="btn btn-outline" style="margin-top: 1rem;" onclick="navigateTo('screen-teacher-dash')">Back</button>
+        </div>
+
+
+        <!-- STUDENT LOGIN -->
+        <div id="screen-student-login" class="screen hidden">
+            <h2>Student Registration</h2>
+            <div class="form-group">
+                <label>Access Code</label>
+                <input type="password" id="student-pass" placeholder="Enter Quiz1234">
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="student-name" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Student ID</label>
+                <input type="text" id="student-id" placeholder="1234567" pattern="\d{7}">
+            </div>
+            <button class="btn" onclick="studentLogin()">Start Quiz</button>
+            <button class="btn btn-outline" style="margin-top: 0.5rem;" onclick="navigateTo('screen-main')">Back</button>
+        </div>
+
+        <!-- QUIZ UI -->
+        <div id="screen-quiz" class="screen hidden">
+            <h3 id="quiz-progress">Question 1 / 10</h3>
+            <div class="quiz-question" id="quiz-q-text">Loading question...</div>
+            
+            <div class="quiz-options">
+                <label class="quiz-option"><input type="radio" name="quiz-opt" value="A"><span id="lbl-A">Option A</span></label>
+                <label class="quiz-option"><input type="radio" name="quiz-opt" value="B"><span id="lbl-B">Option B</span></label>
+                <label class="quiz-option"><input type="radio" name="quiz-opt" value="C"><span id="lbl-C">Option C</span></label>
+                <label class="quiz-option"><input type="radio" name="quiz-opt" value="D"><span id="lbl-D">Option D</span></label>
+            </div>
+            
+            <button class="btn" style="margin-top: 2rem;" onclick="submitAnswer()">Submit Answer</button>
+        </div>
+
+        <!-- QUIZ RESULTS -->
+        <div id="screen-quiz-results" class="screen hidden" style="text-align: center;">
+            <h2>Test Finished</h2>
+            <h1 style="font-size: 3rem; color: var(--primary); margin: 1rem 0;" id="result-grade">100%</h1>
+            <p>Score: <span id="result-score" style="font-weight: 600;"></span> / <span id="result-total" style="font-weight: 600;"></span></p>
+            
+            <div id="result-wrong-box" class="wrong-summary hidden"></div>
+            
+            <button class="btn" style="margin-top: 2rem;" onclick="logout()">Return to Main Menu</button>
+        </div>
+
+        <footer>Author: Kwok Yiu Wong | v1.0.8 Web Edition</footer>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let currentTeacherPass = "";
+        let currentStudentInfo = null;
+        let currentQuizData = [];
+        let currentQuizIndex = 0;
+        let currentAnswers = [];
+
+        // Critical safety check if user double-clicks file instead of using localhost
+        if (window.location.protocol === 'file:') {
+            alert("⚠️ WARNING: You opened this file directly from your hard drive!\\n\\nThe background Java server cannot communicate with local files.\\n\\nPlease run `java QuizSystemWeb` in your terminal and visit: http://localhost:8080");
+        }
+
+        function navigateTo(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.background = isError ? "var(--danger)" : "#10B981";
+            toast.style.opacity = "1";
+            setTimeout(() => toast.style.opacity = "0", 3000);
+        }
+
+        function logout() {
+            currentTeacherPass = "";
+            currentStudentInfo = null;
+            document.getElementById('teacher-pass').value = '';
+            document.getElementById('student-pass').value = '';
+            navigateTo('screen-main');
+        }
+
+        // --- Teacher Logic ---
+
+        async function teacherLogin() {
+            try {
+                const pass = document.getElementById('teacher-pass').value;
+                const res = await fetch('/api/teacher?pass=' + encodeURIComponent(pass) + '&target=questions');
+                if (res.ok) {
+                    currentTeacherPass = pass;
+                    navigateTo('screen-teacher-dash');
+                    showToast("Teacher Dashboard Unlocked!");
+                } else {
+                    showToast("Incorrect Password!", true);
+                }
+            } catch (error) {
+                showToast("Server Connection Failed. Is QuizSystemWeb running?", true);
+            }
+        }
+
+        async function addQuestion(e) {
+            e.preventDefault();
+            const body = new URLSearchParams({
+                action: 'addQ', pass: currentTeacherPass,
+                q: document.getElementById('q-text').value,
+                a: document.getElementById('q-a').value,
+                b: document.getElementById('q-b').value,
+                c: document.getElementById('q-c').value,
+                d: document.getElementById('q-d').value,
+                ans: document.getElementById('q-ans').value,
+            });
+
+            const res = await fetch('/api/teacher', { method: 'POST', body });
+            if (res.ok) {
+                showToast("Question added successfully!");
+                document.getElementById('addQForm').reset();
+                navigateTo('screen-teacher-dash');
+            } else {
+                const data = await res.json();
+                showToast(data.error || "Failed to add question.", true);
+            }
+        }
+
+        async function loadQuestions() {
+            const res = await fetch('/api/teacher?pass=' + encodeURIComponent(currentTeacherPass) + '&target=questions');
+            const data = await res.json();
+            const container = document.getElementById('list-container');
+            container.innerHTML = data.length === 0 ? "<div class='data-item'>No questions found.</div>" : "";
+            
+            data.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'data-item';
+                div.innerHTML = `<strong>ID [${item.id}]</strong>: ${item.q} <br><span class="badge" style="margin-top:0.5rem;display:inline-block">Correct: ${item.ans}</span>`;
+                container.appendChild(div);
+            });
+            
+            document.getElementById('list-title').textContent = "All Questions";
+            document.getElementById('btn-delete-record').onclick = () => deleteRecord('delQ');
+            navigateTo('screen-data-list');
+        }
+
+        async function loadStudents() {
+            const res = await fetch('/api/teacher?pass=' + encodeURIComponent(currentTeacherPass) + '&target=students');
+            if(res.ok) {
+                const data = await res.json();
+                const container = document.getElementById('list-container');
+                container.innerHTML = data.length === 0 ? "<div class='data-item'>No student records found.</div>" : "";
+                
+                data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'data-item';
+                    div.innerHTML = `<strong>ID [${item.id}]</strong>: <pre style="white-space:pre-wrap; font-family:inherit;">${item.record}</pre>`;
+                    container.appendChild(div);
+                });
+                
+                document.getElementById('list-title').textContent = "Student Records";
+                document.getElementById('btn-delete-record').onclick = () => deleteRecord('delS');
+                navigateTo('screen-data-list');
+            }
+        }
+
+        async function deleteRecord(actionType) {
+            const id = document.getElementById('delete-id-input').value;
+            if (id === "") return showToast("Enter an ID", true);
+            
+            const body = new URLSearchParams({ action: actionType, pass: currentTeacherPass, id: id });
+            const res = await fetch('/api/teacher', { method: 'POST', body });
+            
+            if (res.ok) {
+                showToast("Deleted Successfully!");
+                document.getElementById('delete-id-input').value = "";
+                if (actionType === 'delQ') loadQuestions();
+                else loadStudents();
+            } else {
+                showToast("Invalid ID or Error", true);
+            }
+        }
+
+        async function setLimitPrompt() {
+            const val = prompt("Enter how many questions logically asked per quiz loop (0 for all):");
+            if (val !== null && !isNaN(val)) {
+                const body = new URLSearchParams({ action: 'setLimit', pass: currentTeacherPass, limit: val });
+                const res = await fetch('/api/teacher', { method: 'POST', body });
+                if(res.ok) showToast("Question limit updated.");
+                else showToast("Update failed.", true);
+            }
+        }
+
+        // --- Student Logic ---
+
+        async function studentLogin() {
+            try {
+                const pass = document.getElementById('student-pass').value;
+                const name = document.getElementById('student-name').value;
+                const id = document.getElementById('student-id').value;
+                
+                if (!name || !id) return showToast("Please fill all fields", true);
+
+                const body = new URLSearchParams({ action: 'login', pass: pass, id: id });
+                const res = await fetch('/api/student', { method: 'POST', body });
+                
+                if (res.ok) {
+                    currentStudentInfo = { name, id, pass };
+                    currentQuizData = await res.json();
+                    currentQuizIndex = 0;
+                    currentAnswers = [];
+                    
+                    if(currentQuizData.length === 0) {
+                        showToast("No questions configured.", true);
+                        return;
+                    }
+                    
+                    loadQuizQuestion();
+                    navigateTo('screen-quiz');
+                } else {
+                    const d = await res.json();
+                    showToast(d.error || "Authentication Failed", true);
+                }
+            } catch (error) {
+                showToast("Server Connection Failed. Is the Java server running on port 8080?", true);
+            }
+        }
+
+        function loadQuizQuestion() {
+            const q = currentQuizData[currentQuizIndex];
+            document.getElementById('quiz-progress').textContent = `Question ${currentQuizIndex + 1} / ${currentQuizData.length}`;
+            document.getElementById('quiz-q-text').textContent = q.q;
+            document.getElementById('lbl-A').textContent = "A) " + q.a;
+            document.getElementById('lbl-B').textContent = "B) " + q.b;
+            document.getElementById('lbl-C').textContent = "C) " + q.c;
+            document.getElementById('lbl-D').textContent = "D) " + q.d;
+            
+            // clear radios
+            document.querySelectorAll('input[name="quiz-opt"]').forEach(r => r.checked = false);
+        }
+
+        async function submitAnswer() {
+            const selected = document.querySelector('input[name="quiz-opt"]:checked');
+            if (!selected) {
+                return showToast("Please select an answer to continue.", true);
+            }
+            
+            currentAnswers.push({
+                qIdx: currentQuizData[currentQuizIndex].idx,
+                ans: selected.value
+            });
+            
+            currentQuizIndex++;
+            
+            if (currentQuizIndex < currentQuizData.length) {
+                loadQuizQuestion();
+            } else {
+                // Done! Send to backend to grade perfectly using exact server logic
+                const body = new URLSearchParams({ 
+                    action: 'submit', 
+                    pass: currentStudentInfo.pass,
+                    name: currentStudentInfo.name, 
+                    id: currentStudentInfo.id,
+                    count: currentQuizData.length
+                });
+                
+                currentAnswers.forEach((ans, i) => {
+                    body.append('qIdx' + i, ans.qIdx);
+                    body.append('ans' + i, ans.ans);
+                });
+
+                const res = await fetch('/api/student', { method: 'POST', body });
+                if (res.ok) {
+                    const result = await res.json();
+                    document.getElementById('result-grade').textContent = result.grade + "%";
+                    document.getElementById('result-score').textContent = result.score;
+                    document.getElementById('result-total').textContent = result.total;
+                    
+                    const wrongBox = document.getElementById('result-wrong-box');
+                    if (result.wrong && result.wrong.trim().length > 0) {
+                        wrongBox.classList.remove('hidden');
+                        wrongBox.innerHTML = "<strong>Questions Answered Incorrectly:</strong><br>" + 
+                            result.wrong.replace(/\\n/g, '<br>');
+                    } else {
+                        wrongBox.classList.add('hidden');
+                        showToast("Perfect Score!");
+                    }
+                    navigateTo('screen-quiz-results');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
